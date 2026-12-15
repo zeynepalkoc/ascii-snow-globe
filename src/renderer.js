@@ -6,7 +6,7 @@ export function createSnowGlobe(canvas, getState) {
   const palettes={midnight:{sky:'#192438',glass:'#7196ad',tree:'#3d7f68',snow:'#cfdae5',base:'#6f5040',accent:'#e9ba6d'},rose:{sky:'#493344',glass:'#bd91a8',tree:'#548976',snow:'#ecdee3',base:'#805c55',accent:'#f0c392'},forest:{sky:'#1a3735',glass:'#8ab6aa',tree:'#4c9473',snow:'#d6e7dc',base:'#745844',accent:'#e4c078'},lavender:{sky:'#373149',glass:'#a99bc7',tree:'#6b967d',snow:'#e4e0ec',base:'#74636a',accent:'#eccc90'}};
   let theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
   let seed=1279;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
-  const flakes=Array.from({length:175},()=>({x:random()*2-1,y:random()*2-1,v:.001+random()*.002,s:random()}));
+  const flakes=Array.from({length:175},()=>({x:random()*2-1,y:random()*2-1,v:.001+random()*.002,vy:0,s:random()}));
   function poly(points,color){paint.fillStyle=color;paint.beginPath();points.forEach(([x,y],i)=>i?paint.lineTo(x,y):paint.moveTo(x,y));paint.closePath();paint.fill()}
   function ellipse(x,y,rx,ry,color){paint.fillStyle=color;paint.beginPath();paint.ellipse(x,y,rx,ry,0,0,Math.PI*2);paint.fill()}
   function fir(cx,top,scale,p){
@@ -78,9 +78,22 @@ export function createSnowGlobe(canvas, getState) {
   function tick(t){
     if (!alive) return;
     const dt=Math.min(2,(t-(last||t))/16.67);last=t;
-    if(!reduced&&getState().snow)flakes.forEach(f=>{f.y+=f.v*dt*(1+energy*.5);f.x+=Math.sin(f.y*8+f.s)*.0007*dt+energy*.00035*dt;if(f.y>1){f.y=-1;f.x=random()*2-1}if(f.x>1)f.x=-1});
+    if(!reduced&&getState().snow)flakes.forEach(f=>{
+      f.vy=Math.min(0,f.vy+.0001*dt);
+      f.y+=(f.v+f.vy)*dt;
+      f.x+=Math.sin(f.y*8+f.s)*.001*dt;
+      // Return flakes to the upper part of the glass after they settle.
+      if(f.y>.78 || f.x*f.x+f.y*f.y>.88){
+        f.x=(random()-.5)*1.3;f.y=-Math.sqrt(Math.max(0,.82-f.x*f.x));f.vy=0;
+      }
+    });
     energy*=.97;if(t-lastDraw>50){render();lastDraw=t}frameId=requestAnimationFrame(tick);
   }
   frameId=requestAnimationFrame(tick);
-  return {render,shake(){energy=8;flakes.forEach(f=>{f.x=(random()-.5)*1.45;f.y=random()*.55+.1});if(reduced)flakes.forEach(f=>{f.x=random()*2-1;f.y=random()*2-1});render()},destroy(){alive=false;cancelAnimationFrame(frameId)}};
+  return {render,shake(){
+    energy=8;
+    // Spread the burst over the globe, then let it drift down slowly.
+    flakes.forEach(f=>{const angle=random()*Math.PI*2,radius=Math.sqrt(random())*.88;f.x=Math.cos(angle)*radius;f.y=Math.sin(angle)*radius;f.vy=reduced?0:-.001-random()*.003});
+    render();
+  },destroy(){alive=false;cancelAnimationFrame(frameId)}};
 }
