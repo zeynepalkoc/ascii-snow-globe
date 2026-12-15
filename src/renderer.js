@@ -23,12 +23,21 @@ export function createSnowGlobe(canvas, getState) {
     for(let i=0;i<80;i++){paint.fillStyle=random()>.5?'#dbe4e5':'#8ea4ae';paint.fillRect(83+random()*33,58+random()*7,.6,.5)}
   }
   function snowman(p){ellipse(76,80,9,9,p.snow);ellipse(76,69,6,6,'#f2f3eb');paint.fillStyle='#1a2937';paint.fillRect(72,67,1,1);paint.fillRect(78,67,1,1);poly([[76,70],[83,71],[76,72]],'#e9a26d');paint.fillStyle='#9a4f55';paint.fillRect(69,73,15,2);paint.fillRect(80,74,2,6);paint.fillStyle='#28364a';paint.fillRect(70,62,12,2);paint.fillRect(72,56,8,6)}
-  function base(p){ellipse(75,104,53,8,'#342a2b');poly([[27,104],[123,104],[120,116],[30,116]],p.base);ellipse(75,116,46,5,'#332c30');ellipse(75,113,46,2,'#9a785b');ellipse(75,102,52,6,'#d2d8d6');for(let i=0;i<220;i++){let a=random()*Math.PI*2,r=Math.sqrt(random());paint.fillStyle=i%3===0?'#778b9a':'#eff5ee';paint.fillRect(75+Math.cos(a)*r*48,101+Math.sin(a)*r*5,.7,.5)}}
+  function base(p){
+    // A raised, symmetrical plinth with a narrow rim and rounded lower edge.
+    ellipse(75,101,52,7,'#332b2a');
+    poly([[24,101],[126,101],[120,113],[30,113]],p.base);
+    ellipse(75,112,45,4,'#392e30');
+    ellipse(75,110,46,1.3,'#bd9870');
+    ellipse(75,100,51,3,'#a48267');
+    ellipse(75,98,50,5,'#e1e8e7');
+    for(let i=0;i<220;i++){let a=random()*Math.PI*2,r=Math.sqrt(random());paint.fillStyle=i%3===0?'#778b9a':'#eff5ee';paint.fillRect(75+Math.cos(a)*r*47,97+Math.sin(a)*r*4,.7,.5)}
+  }
   function world(p, objects){
     paint.clearRect(0,0,150,142);
     // Paint a miniature scene to a tiny offscreen grid; the visible canvas is made entirely of text glyphs.
     base(p); paint.save();paint.beginPath();paint.arc(75,58,54,0,Math.PI*2);paint.clip();
-    ellipse(75,99,48,8,'#c5d1d6');ellipse(75,97,45,5,'#e7eeee');
+    ellipse(75,94,48,7,'#c5d1d6');ellipse(75,92,45,5,'#e7eeee');
     objects.forEach(item=>{
       paint.save();
       // Convert canvas coordinates to the offscreen character grid.
@@ -36,6 +45,17 @@ export function createSnowGlobe(canvas, getState) {
       if(item.type==='tree') fir(x,y-45,1.0,p);
       if(item.type==='house'){paint.translate(x-100,y-94);house(p)}
       if(item.type==='snowman'){paint.translate(x-76,y-89);snowman(p)}
+      if(item.type==='lamp'){
+        paint.fillStyle='#c3ad80';paint.fillRect(x-1,y-25,2,25);paint.fillRect(x-4,y-2,8,2);
+        paint.fillStyle='#f9d88a';paint.fillRect(x-3,y-30,6,6);paint.fillStyle='#67564c';paint.fillRect(x-4,y-31,8,2);
+      }
+      if(item.type==='candy'){
+        paint.fillStyle='#f3eeee';paint.fillRect(x-1,y-23,3,23);paint.fillRect(x-7,y-28,8,4);paint.fillRect(x-8,y-25,3,5);
+        paint.fillStyle='#dc6373';for(let k=0;k<4;k++)paint.fillRect(x-1,y-20+k*5,3,2);
+      }
+      if(item.type==='star'){
+        paint.fillStyle='#f7d77e';paint.fillRect(x-1,y-22,2,14);paint.fillRect(x-6,y-18,12,3);paint.fillRect(x-4,y-20,8,8);
+      }
       if(item.type==='gift'){paint.fillStyle='#ad5962';paint.fillRect(x-5,y-8,10,8);paint.fillStyle='#f2d080';paint.fillRect(x-1,y-8,2,8);paint.fillRect(x-5,y-6,10,1)}
       paint.restore();
     });
@@ -47,13 +67,13 @@ export function createSnowGlobe(canvas, getState) {
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
     for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,7)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
-    for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*324,py=348+Math.sin(a)*324;if(py>628)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
+    for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*324,py=348+Math.sin(a)*324;if(py>605)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
     for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*307,348+Math.sin(a)*307,p.glass,7)}
     state.lights.forEach(path=>path.forEach((point,index)=>{
       text(index%3===0?'*':'.',point.x,point.y,['#ffd477','#ff969e','#a9e5ff'][index%3],index%3===0?13:10);
     }));
     if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*315,348+f.y*315,p.snow,f.s>.8?8:6)});
-    if(state.message.trim())text(state.message.trim(),450,732,p.accent,15);
+    if(state.message.trim())text(state.message.trim(),450,686,p.accent,15);
   }
   function tick(t){
     if (!alive) return;
