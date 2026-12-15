@@ -4,6 +4,7 @@ export function createSnowGlobe(canvas, getState) {
   const paint=buffer.getContext('2d', {willReadFrequently:true});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const palettes={midnight:{sky:'#192438',glass:'#a6cde5',tree:'#7abda5',snow:'#eff7fc',base:'#a47f7b',accent:'#ffe2a4'},rose:{sky:'#493344',glass:'#f3c4d5',tree:'#95cbb5',snow:'#fff2f5',base:'#bd929c',accent:'#ffe2b4'},forest:{sky:'#1a3735',glass:'#b8e5d3',tree:'#8acbac',snow:'#effcf2',base:'#b18e86',accent:'#ffe1a2'},lavender:{sky:'#373149',glass:'#d5c7f0',tree:'#9dcbb5',snow:'#f7f1ff',base:'#ae99ab',accent:'#ffe4b8'}};
+  const themeLights={midnight:['#ffe0a3','#b9ddff','#d6c8ff'],rose:['#ffe0b8','#ffb8d0','#f5d6ff'],forest:['#ffe0a3','#c4efce','#ffd1ba'],lavender:['#ffe4b8','#edc4ff','#c6e7ff']};
   let theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
   let seed=1279;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const flakes=Array.from({length:175},()=>({x:random()*2-1,y:random()*2-1,v:.001+random()*.002,vy:0,s:random()}));
@@ -84,14 +85,15 @@ export function createSnowGlobe(canvas, getState) {
   function render(){
     const state=getState(); theme=state.theme; const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p,state.objects);
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
-    for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,7)}
+    const tint=[1,3,5].map(offset=>parseInt(p.glass.slice(offset,offset+2),16));
+    for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${Math.round(pixels[i]*.9+tint[0]*.1)},${Math.round(pixels[i+1]*.9+tint[1]*.1)},${Math.round(pixels[i+2]*.9+tint[2]*.1)})`,7)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
     for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*360,py=348+Math.sin(a)*336;if(py>605)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
     for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*341,348+Math.sin(a)*318,p.glass,7)}
     // Soft glints in the glass are also drawn with characters.
     text('+',207,189,p.glass,11); text('.',222,174,p.glass,8); text('+',698,231,p.glass,9);
     state.lights.forEach(path=>path.forEach((point,index)=>{
-      text(index%3===0?'*':'.',point.x,point.y,['#ffe0a3','#ffbdd1','#c6e7ff'][index%3],index%3===0?13:10);
+      text(index%3===0?'*':'.',point.x,point.y,themeLights[theme][index%3],index%3===0?13:10);
     }));
     if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*345,348+f.y*322,p.snow,f.s>.8?8:6)});
     if(state.message.trim())text(state.message.trim(),450,686,p.accent,15);

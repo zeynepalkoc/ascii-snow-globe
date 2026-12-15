@@ -6,3 +6,17 @@
 .toolbar{max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}.toolbar .tool{flex:none}
 
 .tool:disabled{opacity:.32;cursor:not-allowed}
+
+/* Each palette covers the complete workspace, keeping the globe and controls in harmony. */
+.studio{--bg-outer:#0d1928;--bg-inner:#253b55;--panel:#16283aeF;--edge:#b2d5e544;--ink:#e5f2f7;--muted:#adc7d4;--highlight:#a7d5ea33;--focus:#c5e8fa;background:radial-gradient(ellipse at 50% 42%,var(--bg-inner),var(--bg-outer) 72%);color:var(--ink);transition:background .5s,color .5s}
+.studio[data-theme="rose"]{--bg-outer:#261723;--bg-inner:#5b384e;--panel:#3c2435ef;--edge:#f6c3d655;--ink:#fff1f4;--muted:#e8c4d1;--highlight:#f8b6cf3d;--focus:#ffd7e6}
+.studio[data-theme="forest"]{--bg-outer:#101f1a;--bg-inner:#294b3e;--panel:#1b3329ef;--edge:#b2e2c655;--ink:#ebf9ee;--muted:#b6d7c2;--highlight:#a5ddb33d;--focus:#ccf3d8}
+.studio[data-theme="lavender"]{--bg-outer:#1d192e;--bg-inner:#493c63;--panel:#302640ef;--edge:#ddc5f255;--ink:#f8efff;--muted:#d3c1e2;--highlight:#d0aee83d;--focus:#ebd8ff}
+.studio header,.studio .guide p,.studio .guide span,.studio .settings input::placeholder{color:var(--muted)}
+.studio header strong,.studio .header-button,.studio .settings input{color:var(--ink)}
+.studio .mark{color:var(--focus)}
+.studio .toolbar,.studio .settings{background:var(--panel);border-color:var(--edge);transition:background .5s,border-color .5s}
+.studio .tool{color:var(--muted)}
+.studio .tool:hover,.studio .tool[aria-pressed="true"]{background:var(--highlight);color:var(--ink)}
+.studio .header-button{border-color:var(--edge);background:var(--highlight)}
+.studio button:focus-visible,.studio input:focus-visible{outline-color:var(--focus)}
