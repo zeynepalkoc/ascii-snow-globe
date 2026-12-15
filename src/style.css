@@ -4,3 +4,5 @@
 @media(max-width:680px){.toolbar{max-width:calc(100vw - 20px);overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}.tool{flex:none;min-width:43px}.bottom{width:calc(100% - 12px)}.toolbar{width:100%}}
 
 .toolbar{max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}.toolbar .tool{flex:none}
+
+.tool:disabled{opacity:.32;cursor:not-allowed}

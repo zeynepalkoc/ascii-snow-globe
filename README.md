@@ -15,6 +15,6 @@ Open the local address printed in the terminal. For a production build, run `npm
 
 ## How to use
 
-Select an object from the toolbar and tap inside the globe to place it. Choose the pointer tool to drag objects, or the light tool to draw lights. Use Shake to set the snow in motion and Reset to clear the scene. The four swatches change the colour theme; the optional text appears on the base.
+Select an object from the toolbar and tap inside the globe to place it. Choose the pointer tool to drag objects, or the light tool to draw lights. Use Undo (or Ctrl/Command+Z) to reverse the last placement, move, light trail or reset. Use Shake to set the snow in motion and Reset to clear the scene. The four swatches change the colour theme; the optional text appears on the base.
 
 Animation is rendered locally. The interface uses Google Fonts with system font fallbacks.
