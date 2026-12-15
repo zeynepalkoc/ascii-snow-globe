@@ -3,7 +3,7 @@ export function createSnowGlobe(canvas, getState) {
   const buffer = document.createElement('canvas'); buffer.width=150; buffer.height=142;
   const paint=buffer.getContext('2d', {willReadFrequently:true});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const palettes={midnight:{sky:'#192438',glass:'#a6cde5',tree:'#7abda5',snow:'#eff7fc',base:'#a47f7b',accent:'#ffe2a4'},rose:{sky:'#493344',glass:'#f3c4d5',tree:'#95cbb5',snow:'#fff2f5',base:'#bd929c',accent:'#ffe2b4'},forest:{sky:'#1a3735',glass:'#b8e5d3',tree:'#8acbac',snow:'#effcf2',base:'#b18e86',accent:'#ffe1a2'},lavender:{sky:'#373149',glass:'#d5c7f0',tree:'#9dcbb5',snow:'#f7f1ff',base:'#ae99ab',accent:'#ffe4b8'}};
+  const palettes={midnight:{sky:'#192438',glass:'#a6cde5',tree:'#74e5ac',snow:'#eff7fc',base:'#a47f7b',accent:'#ffe2a4'},rose:{sky:'#493344',glass:'#f3c4d5',tree:'#81e5b0',snow:'#fff2f5',base:'#bd929c',accent:'#ffe2b4'},forest:{sky:'#1a3735',glass:'#b8e5d3',tree:'#72e5ab',snow:'#effcf2',base:'#b18e86',accent:'#ffe1a2'},lavender:{sky:'#373149',glass:'#d5c7f0',tree:'#81e5b0',snow:'#f7f1ff',base:'#ae99ab',accent:'#ffe4b8'}};
   const themeLights={midnight:['#ffe0a3','#b9ddff','#d6c8ff'],rose:['#ffe0b8','#ffb8d0','#f5d6ff'],forest:['#ffe0a3','#c4efce','#ffd1ba'],lavender:['#ffe4b8','#edc4ff','#c6e7ff']};
   let theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
   let seed=1279;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -12,9 +12,9 @@ export function createSnowGlobe(canvas, getState) {
   function ellipse(x,y,rx,ry,color){paint.fillStyle=color;paint.beginPath();paint.ellipse(x,y,rx,ry,0,0,Math.PI*2);paint.fill()}
   function fir(cx,top,scale,p){
     paint.fillStyle='#5b453a';paint.fillRect(cx-2*scale,top+33*scale,4*scale,9*scale);
-    for(let i=0;i<5;i++){let y=top+i*5*scale,wide=(8+i*2.9)*scale;poly([[cx,y],[cx-wide,y+15*scale],[cx+wide,y+15*scale]],i%2?p.tree:'#559a83');
-      for(let j=0;j<34;j++){let xx=cx+(random()-.5)*wide*1.8,yy=y+8*scale+random()*7*scale;if(Math.abs(xx-cx)<wide*(yy-y)/(15*scale)){paint.fillStyle=random()>.56?'#ccebd5':'#a1d6bb';paint.fillRect(xx,yy,.7, .55)}}}
-    for(let i=0;i<30;i++){let yy=top+9*scale+random()*30*scale,width=(yy-top)*.58;let xx=cx+(random()-.5)*width*1.7;paint.fillStyle=['#ffe0a4','#f6a6b9','#c7eeea'][i%3];paint.fillRect(xx,yy,1.1,1.1)}
+    for(let i=0;i<5;i++){let y=top+i*5*scale,wide=(8+i*2.9)*scale;poly([[cx,y],[cx-wide,y+15*scale],[cx+wide,y+15*scale]],i%2?p.tree:'#43ad7f');
+      for(let j=0;j<34;j++){let xx=cx+(random()-.5)*wide*1.8,yy=y+8*scale+random()*7*scale;if(Math.abs(xx-cx)<wide*(yy-y)/(15*scale)){paint.fillStyle=random()>.56?'#d6ffdf':'#a1f4c5';paint.fillRect(xx,yy,.7, .55)}}}
+    for(let i=0;i<34;i++){let yy=top+9*scale+random()*30*scale,width=(yy-top)*.58;let xx=cx+(random()-.5)*width*1.7;paint.fillStyle=['#ffe18c','#ff8fab','#a4e8ff'][i%3];paint.fillRect(xx,yy,1.65,1.65)}
     paint.fillStyle='#ffe6a8';paint.fillRect(cx-.8,top-1,1.6,2);
   }
   function house(p){
@@ -38,12 +38,12 @@ export function createSnowGlobe(canvas, getState) {
     paint.clearRect(0,0,150,142);
     // Paint a miniature scene to a tiny offscreen grid; the visible canvas is made entirely of text glyphs.
     base(p); paint.save();paint.beginPath();paint.ellipse(75,58,60,56,0,0,Math.PI*2);paint.clip();
-    ellipse(75,94,48,7,'#c5d1d6');ellipse(75,92,45,5,'#e7eeee');
+    ellipse(75,94,48,7,'#a5bcc4');ellipse(75,92,45,5,'#c4d8d8');
     objects.forEach(item=>{
       paint.save();
       // Convert canvas coordinates to the offscreen character grid.
       const x=item.x/6,y=item.y/6;
-      if(item.type==='tree') fir(x,y-45,1.0,p);
+      if(item.type==='tree') fir(x,y-52,1.2,p);
       if(item.type==='house'){paint.translate(x-100,y-94);house(p)}
       if(item.type==='snowman'){paint.translate(x-76,y-89);snowman(p)}
       if(item.type==='lamp'){
@@ -81,12 +81,12 @@ export function createSnowGlobe(canvas, getState) {
     });
     paint.restore();
   }
-  function text(ch,x,y,color,size=8){ctx.font=`${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(ch,x,y)}
+  function text(ch,x,y,color,size=8){ctx.font=`600 ${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(ch,x,y)}
   function render(){
     const state=getState(); theme=state.theme; const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p,state.objects);
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
     const tint=[1,3,5].map(offset=>parseInt(p.glass.slice(offset,offset+2),16));
-    for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${Math.round(pixels[i]*.9+tint[0]*.1)},${Math.round(pixels[i+1]*.9+tint[1]*.1)},${Math.round(pixels[i+2]*.9+tint[2]*.1)})`,7)}
+    for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${Math.round(pixels[i]*.9+tint[0]*.1)},${Math.round(pixels[i+1]*.9+tint[1]*.1)},${Math.round(pixels[i+2]*.9+tint[2]*.1)})`,8)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
     for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*360,py=348+Math.sin(a)*336;if(py>605)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
     for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*341,348+Math.sin(a)*318,p.glass,7)}

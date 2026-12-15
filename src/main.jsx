@@ -19,7 +19,7 @@ function App(){
   function point(e){const r=canvas.current.getBoundingClientRect();return {x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*850/r.height}}
   function inside(p){return ((p.x-450)/360)**2+((p.y-348)/336)**2<.86 && p.y<545 && p.y>55}
   function down(e){const p=point(e);if(!inside(p)){setStatus('Süsleri cam kürenin içine yerleştirebilirsin.');return}canvas.current.setPointerCapture(e.pointerId);
-    if(tool==='move'){let index=-1;for(let i=objects.length-1;i>=0;i--)if(Math.hypot(objects[i].x-p.x,objects[i].y-60-p.y)<110){index=i;break}if(index>=0){gesture.current={type:'move',index,dx:objects[index].x-p.x,dy:objects[index].y-p.y,before:snapshot(),recorded:false,start:p};setStatus('Süsü sürükleyerek taşı.') }else setStatus('Taşımak için bir süsün üzerine dokun.');return}
+    if(tool==='move'){let index=-1;for(let i=objects.length-1;i>=0;i--){const obj=objects[i];const height=obj.type==='tree'?300:obj.type==='house'?240:obj.type==='snowman'?190:120;const width=obj.type==='tree'?135:obj.type==='house'?150:obj.type==='snowman'?80:65;if(Math.abs(obj.x-p.x)<width&&p.y>obj.y-height&&p.y<obj.y+20){index=i;break}}if(index>=0){gesture.current={type:'move',index,dx:objects[index].x-p.x,dy:objects[index].y-p.y,before:snapshot(),recorded:false,start:p};setStatus('Süsü sürükleyerek taşı.') }else setStatus('Taşımak için bir süsün üzerine dokun.');return}
     if(tool==='light'){remember();setLights(v=>[...v,[p]]);gesture.current={type:'light'};setStatus('Işıkları çizerek yerleştir.');return}
     remember();const item={type:tool,x:p.x,y:Math.min(540,p.y+45)};setObjects(v=>[...v,item]);gesture.current=null;setStatus('Yerleştirildi! Taşı aracını seçerek yerini değiştirebilirsin.');
   }
