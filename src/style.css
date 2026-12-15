@@ -20,3 +20,6 @@
 .studio .tool:hover,.studio .tool[aria-pressed="true"]{background:var(--highlight);color:var(--ink)}
 .studio .header-button{border-color:var(--edge);background:var(--highlight)}
 .studio button:focus-visible,.studio input:focus-visible{outline-color:var(--focus)}
+
+header{justify-content:flex-end}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:680px){.workspace canvas{margin-top:0;max-height:100%}}
