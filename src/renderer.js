@@ -4,7 +4,7 @@ export function createSnowGlobe(canvas, getState) {
   const paint=buffer.getContext('2d', {willReadFrequently:true});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const palettes={midnight:{sky:'#192438',glass:'#7196ad',tree:'#3d7f68',snow:'#cfdae5',base:'#6f5040',accent:'#e9ba6d'},rose:{sky:'#493344',glass:'#bd91a8',tree:'#548976',snow:'#ecdee3',base:'#805c55',accent:'#f0c392'},forest:{sky:'#1a3735',glass:'#8ab6aa',tree:'#4c9473',snow:'#d6e7dc',base:'#745844',accent:'#e4c078'},lavender:{sky:'#373149',glass:'#a99bc7',tree:'#6b967d',snow:'#e4e0ec',base:'#74636a',accent:'#eccc90'}};
-  let scene='tree',theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
+  let theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
   let seed=1279;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const flakes=Array.from({length:175},()=>({x:random()*2-1,y:random()*2-1,v:.001+random()*.002,s:random()}));
   function poly(points,color){paint.fillStyle=color;paint.beginPath();points.forEach(([x,y],i)=>i?paint.lineTo(x,y):paint.moveTo(x,y));paint.closePath();paint.fill()}
@@ -24,24 +24,34 @@ export function createSnowGlobe(canvas, getState) {
   }
   function snowman(p){ellipse(76,80,9,9,p.snow);ellipse(76,69,6,6,'#f2f3eb');paint.fillStyle='#1a2937';paint.fillRect(72,67,1,1);paint.fillRect(78,67,1,1);poly([[76,70],[83,71],[76,72]],'#e9a26d');paint.fillStyle='#9a4f55';paint.fillRect(69,73,15,2);paint.fillRect(80,74,2,6);paint.fillStyle='#28364a';paint.fillRect(70,62,12,2);paint.fillRect(72,56,8,6)}
   function base(p){ellipse(75,104,53,8,'#342a2b');poly([[27,104],[123,104],[120,116],[30,116]],p.base);ellipse(75,116,46,5,'#332c30');ellipse(75,113,46,2,'#9a785b');ellipse(75,102,52,6,'#d2d8d6');for(let i=0;i<220;i++){let a=random()*Math.PI*2,r=Math.sqrt(random());paint.fillStyle=i%3===0?'#778b9a':'#eff5ee';paint.fillRect(75+Math.cos(a)*r*48,101+Math.sin(a)*r*5,.7,.5)}}
-  function world(p){
+  function world(p, objects){
     paint.clearRect(0,0,150,142);
     // Paint a miniature scene to a tiny offscreen grid; the visible canvas is made entirely of text glyphs.
     base(p); paint.save();paint.beginPath();paint.arc(75,58,54,0,Math.PI*2);paint.clip();
     ellipse(75,99,48,8,'#c5d1d6');ellipse(75,97,45,5,'#e7eeee');
-    if(scene==='tree'){house(p);fir(63,43,1.35,p);fir(38,68,.45,p)}
-    if(scene==='snowman'){house(p);fir(48,55,.9,p);snowman(p)}
-    if(scene==='house'){fir(39,53,.9,p);house(p);fir(125,71,.42,p)}
+    objects.forEach(item=>{
+      paint.save();
+      // Convert canvas coordinates to the offscreen character grid.
+      const x=item.x/6,y=item.y/6;
+      if(item.type==='tree') fir(x,y-45,1.0,p);
+      if(item.type==='house'){paint.translate(x-100,y-94);house(p)}
+      if(item.type==='snowman'){paint.translate(x-76,y-89);snowman(p)}
+      if(item.type==='gift'){paint.fillStyle='#ad5962';paint.fillRect(x-5,y-8,10,8);paint.fillStyle='#f2d080';paint.fillRect(x-1,y-8,2,8);paint.fillRect(x-5,y-6,10,1)}
+      paint.restore();
+    });
     paint.restore();
   }
   function text(ch,x,y,color,size=8){ctx.font=`${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(ch,x,y)}
   function render(){
-    const state=getState(); scene=state.scene; theme=state.theme; const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p);
+    const state=getState(); theme=state.theme; const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p,state.objects);
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
     for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,7)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
     for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*324,py=348+Math.sin(a)*324;if(py>628)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
     for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*307,348+Math.sin(a)*307,p.glass,7)}
+    state.lights.forEach(path=>path.forEach((point,index)=>{
+      text(index%3===0?'*':'.',point.x,point.y,['#ffd477','#ff969e','#a9e5ff'][index%3],index%3===0?13:10);
+    }));
     if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*315,348+f.y*315,p.snow,f.s>.8?8:6)});
     if(state.message.trim())text(state.message.trim(),450,732,p.accent,15);
   }
@@ -52,5 +62,5 @@ export function createSnowGlobe(canvas, getState) {
     energy*=.97;if(t-lastDraw>50){render();lastDraw=t}frameId=requestAnimationFrame(tick);
   }
   frameId=requestAnimationFrame(tick);
-  return {render,shake(){energy=8;if(reduced)flakes.forEach(f=>{f.x=random()*2-1;f.y=random()*2-1});render()},destroy(){alive=false;cancelAnimationFrame(frameId)}};
+  return {render,shake(){energy=8;flakes.forEach(f=>{f.x=(random()-.5)*1.45;f.y=random()*.55+.1});if(reduced)flakes.forEach(f=>{f.x=random()*2-1;f.y=random()*2-1});render()},destroy(){alive=false;cancelAnimationFrame(frameId)}};
 }
