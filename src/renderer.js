@@ -36,7 +36,7 @@ export function createSnowGlobe(canvas, getState) {
   function world(p, objects){
     paint.clearRect(0,0,150,142);
     // Paint a miniature scene to a tiny offscreen grid; the visible canvas is made entirely of text glyphs.
-    base(p); paint.save();paint.beginPath();paint.arc(75,58,54,0,Math.PI*2);paint.clip();
+    base(p); paint.save();paint.beginPath();paint.ellipse(75,58,60,56,0,0,Math.PI*2);paint.clip();
     ellipse(75,94,48,7,'#c5d1d6');ellipse(75,92,45,5,'#e7eeee');
     objects.forEach(item=>{
       paint.save();
@@ -86,12 +86,14 @@ export function createSnowGlobe(canvas, getState) {
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
     for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,7)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
-    for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*324,py=348+Math.sin(a)*324;if(py>605)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
-    for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*307,348+Math.sin(a)*307,p.glass,7)}
+    for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*360,py=348+Math.sin(a)*336;if(py>605)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
+    for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*341,348+Math.sin(a)*318,p.glass,7)}
+    // Soft glints in the glass are also drawn with characters.
+    text('+',207,189,p.glass,11); text('.',222,174,p.glass,8); text('+',698,231,p.glass,9);
     state.lights.forEach(path=>path.forEach((point,index)=>{
       text(index%3===0?'*':'.',point.x,point.y,['#ffe0a3','#ffbdd1','#c6e7ff'][index%3],index%3===0?13:10);
     }));
-    if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*315,348+f.y*315,p.snow,f.s>.8?8:6)});
+    if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*345,348+f.y*322,p.snow,f.s>.8?8:6)});
     if(state.message.trim())text(state.message.trim(),450,686,p.accent,15);
   }
   function tick(t){

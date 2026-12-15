@@ -11,7 +11,7 @@ function App(){
   useEffect(()=>{renderer.current=createSnowGlobe(canvas.current,()=>state.current);return()=>renderer.current?.destroy()},[]);
   useEffect(()=>{renderer.current?.render()},[objects,lights,theme,message,snow]);
   function point(e){const r=canvas.current.getBoundingClientRect();return {x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*850/r.height}}
-  function inside(p){return ((p.x-450)/305)**2+((p.y-348)/305)**2<.86 && p.y<545 && p.y>150}
+  function inside(p){return ((p.x-450)/360)**2+((p.y-348)/336)**2<.86 && p.y<545 && p.y>55}
   function down(e){const p=point(e);if(!inside(p)){setStatus('Süsleri cam kürenin içine yerleştirebilirsin.');return}canvas.current.setPointerCapture(e.pointerId);
     if(tool==='move'){let index=-1;for(let i=objects.length-1;i>=0;i--)if(Math.hypot(objects[i].x-p.x,objects[i].y-60-p.y)<110){index=i;break}if(index>=0){gesture.current={type:'move',index,dx:objects[index].x-p.x,dy:objects[index].y-p.y};setStatus('Süsü sürükleyerek taşı.') }else setStatus('Taşımak için bir süsün üzerine dokun.');return}
     if(tool==='light'){setLights(v=>[...v,[p]]);gesture.current={type:'light'};setStatus('Işıkları çizerek yerleştir.');return}
