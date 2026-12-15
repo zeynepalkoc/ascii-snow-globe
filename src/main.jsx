@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createSnowGlobe } from './renderer';
 import './style.css';
 
-const tools=[{id:'move',icon:'↖',label:'Taşı'},{id:'tree',icon:'♧',label:'Ağaç'},{id:'house',icon:'⌂',label:'Ev'},{id:'snowman',icon:'☃',label:'Kardan adam'},{id:'gift',icon:'▣',label:'Hediye'},{id:'lamp',icon:'♙',label:'Fener'},{id:'candy',icon:'∫',label:'Şeker'},{id:'star',icon:'☆',label:'Yıldız'},{id:'light',icon:'✧',label:'Işık çiz'}];
+const tools=[{id:'move',icon:'↖',label:'Taşı'},{id:'tree',icon:'♧',label:'Ağaç'},{id:'house',icon:'⌂',label:'Ev'},{id:'snowman',icon:'☃',label:'Kardan adam'},{id:'gift',icon:'▣',label:'Hediye'},{id:'lamp',icon:'♙',label:'Fener'},{id:'candy',icon:'∫',label:'Şeker'},{id:'star',icon:'☆',label:'Yıldız'},{id:'penguin',icon:'♟',label:'Penguen'},{id:'gingerbread',icon:'♟',label:'Kurabiye'},{id:'moon',icon:'☾',label:'Ay'},{id:'mitten',icon:'♧',label:'Eldiven'},{id:'light',icon:'✧',label:'Işık çiz'}];
 const themes=[{id:'midnight',label:'Gece',color:'#304663'},{id:'rose',label:'Pembe',color:'#af7892'},{id:'forest',label:'Orman',color:'#568878'},{id:'lavender',label:'Lavanta',color:'#9e93bb'}];
 function App(){
   const [objects,setObjects]=useState([]),[lights,setLights]=useState([]),[tool,setTool]=useState('move'),[theme,setTheme]=useState('midnight'),[message,setMessage]=useState(''),[snow,setSnow]=useState(true),[status,setStatus]=useState('Bir süs seç, sonra kürenin içine dokun.');

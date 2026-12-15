@@ -56,6 +56,25 @@ export function createSnowGlobe(canvas, getState) {
       if(item.type==='star'){
         paint.fillStyle='#f7d77e';paint.fillRect(x-1,y-22,2,14);paint.fillRect(x-6,y-18,12,3);paint.fillRect(x-4,y-20,8,8);
       }
+      if(item.type==='penguin'){
+        ellipse(x,y-13,7,11,'#293f4c');ellipse(x,y-12,4.7,7,'#e6efed');
+        ellipse(x-2,y-18,1,1,'#f4f6ee');ellipse(x+2,y-18,1,1,'#f4f6ee');
+        poly([[x-1,y-16],[x+4,y-15],[x-1,y-14]],'#e9ae67');
+        paint.fillStyle='#e4a767';paint.fillRect(x-5,y-3,4,2);paint.fillRect(x+1,y-3,4,2);
+        paint.fillStyle='#be6473';paint.fillRect(x-5,y-11,10,2);paint.fillRect(x+3,y-10,2,5);
+      }
+      if(item.type==='gingerbread'){
+        ellipse(x,y-19,4,4,'#b87d59');poly([[x-4,y-15],[x+4,y-15],[x+5,y-6],[x+3,y-1],[x+1,y-1],[x,y-6],[x-2,y-1],[x-5,y-1]],'#b87d59');
+        paint.fillStyle='#b87d59';paint.fillRect(x-9,y-14,18,3);
+        paint.fillStyle='#f9e9cf';paint.fillRect(x-2,y-20,1,1);paint.fillRect(x+1,y-20,1,1);paint.fillRect(x-1,y-12,2,1);paint.fillRect(x-1,y-8,2,1);
+      }
+      if(item.type==='moon'){
+        ellipse(x,y-16,7,7,'#f6d984');ellipse(x+3,y-19,6,6,'#07110f');
+      }
+      if(item.type==='mitten'){
+        ellipse(x,y-13,5,7,'#d87783');ellipse(x-5,y-12,3,3,'#d87783');
+        paint.fillStyle='#e8e8db';paint.fillRect(x-5,y-7,10,3);paint.fillStyle='#f3ce91';paint.fillRect(x-1,y-17,2,6);paint.fillRect(x-3,y-15,6,2);
+      }
       if(item.type==='gift'){paint.fillStyle='#ad5962';paint.fillRect(x-5,y-8,10,8);paint.fillStyle='#f2d080';paint.fillRect(x-1,y-8,2,8);paint.fillRect(x-5,y-6,10,1)}
       paint.restore();
     });

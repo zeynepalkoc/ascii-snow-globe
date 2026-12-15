@@ -1,6 +1,6 @@
 # ASCII Snow Globe
 
-An interactive ASCII snow globe built with React and Vite. Place and move trees, houses, snowmen, gifts, lanterns, candy canes and stars, draw a trail of lights, shake the globe and save it as a PNG.
+An interactive ASCII snow globe built with React and Vite. Place and move trees, houses, snowmen, gifts, lanterns, candy canes, stars, penguins, gingerbread, moons and mittens, draw a trail of lights, shake the globe and save it as a PNG.
 
 ## Run locally
 
