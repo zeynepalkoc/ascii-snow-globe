@@ -1,12 +1,10 @@
-(() => {
-  'use strict';
-  const canvas = document.querySelector('#globe'), ctx = canvas.getContext('2d');
+export function createSnowGlobe(canvas, getState) {
+  const ctx = canvas.getContext('2d');
   const buffer = document.createElement('canvas'); buffer.width=150; buffer.height=142;
   const paint=buffer.getContext('2d', {willReadFrequently:true});
-  const message=document.querySelector('#message'), snow=document.querySelector('#snow'), status=document.querySelector('#status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const palettes={midnight:{sky:'#192438',glass:'#7196ad',tree:'#3d7f68',snow:'#cfdae5',base:'#6f5040',accent:'#e9ba6d'},rose:{sky:'#493344',glass:'#bd91a8',tree:'#548976',snow:'#ecdee3',base:'#805c55',accent:'#f0c392'},forest:{sky:'#1a3735',glass:'#8ab6aa',tree:'#4c9473',snow:'#d6e7dc',base:'#745844',accent:'#e4c078'},lavender:{sky:'#373149',glass:'#a99bc7',tree:'#6b967d',snow:'#e4e0ec',base:'#74636a',accent:'#eccc90'}};
-  let scene='tree',theme='midnight',energy=0,last=0,lastDraw=0;
+  let scene='tree',theme='midnight',energy=0,last=0,lastDraw=0, frameId=0, alive=true;
   let seed=1279;function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const flakes=Array.from({length:175},()=>({x:random()*2-1,y:random()*2-1,v:.001+random()*.002,s:random()}));
   function poly(points,color){paint.fillStyle=color;paint.beginPath();points.forEach(([x,y],i)=>i?paint.lineTo(x,y):paint.moveTo(x,y));paint.closePath();paint.fill()}
@@ -38,20 +36,21 @@
   }
   function text(ch,x,y,color,size=8){ctx.font=`${size}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(ch,x,y)}
   function render(){
-    const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p);
+    const state=getState(); scene=state.scene; theme=state.theme; const p=palettes[theme];ctx.clearRect(0,0,900,850);seed=1279;world(p);
     const pixels=paint.getImageData(0,0,150,142).data;const glyphs='.,:+*oO#@';
     for(let y=0;y<135;y++)for(let x=0;x<150;x++){const i=(y*150+x)*4;if(pixels[i+3]<80)continue;let v=(pixels[i]*.21+pixels[i+1]*.72+pixels[i+2]*.07)/255;let glyph=glyphs[Math.min(glyphs.length-1,Math.floor(v*glyphs.length))];text(glyph,x*6,y*6,`rgb(${pixels[i]},${pixels[i+1]},${pixels[i+2]})`,7)}
     // Circular glass is drawn with individual characters, including a subtle curved reflection.
     for(let i=0;i<300;i++){let a=i*Math.PI*2/300;let px=450+Math.cos(a)*324,py=348+Math.sin(a)*324;if(py>628)continue;text(i%5?'·':':',px,py,p.glass,i%3?7:9)}
     for(let i=0;i<60;i++){let a=3.0+i*.012;text('.',450+Math.cos(a)*307,348+Math.sin(a)*307,p.glass,7)}
-    if(snow.checked)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*315,348+f.y*315,p.snow,f.s>.8?8:6)});
-    if(message.value.trim())text(message.value.trim(),450,732,p.accent,15);
+    if(state.snow)flakes.forEach(f=>{if((f.x*f.x+f.y*f.y)<.9&&f.y<.78)text(f.s>.8?'*':'.',450+f.x*315,348+f.y*315,p.snow,f.s>.8?8:6)});
+    if(state.message.trim())text(state.message.trim(),450,732,p.accent,15);
   }
-  function tick(t){let dt=Math.min(2,(t-(last||t))/16.67);last=t;if(!reduced&&snow.checked)flakes.forEach(f=>{f.y+=f.v*dt*(1+energy*.5);f.x+=Math.sin(f.y*8+f.s)*.0007*dt+energy*.00035*dt;if(f.y>1){f.y=-1;f.x=random()*2-1}if(f.x>1)f.x=-1});energy*=.97;if(t-lastDraw>50||reduced){render();lastDraw=t}requestAnimationFrame(tick)}
-  requestAnimationFrame(tick);
-  document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>{scene=b.dataset.scene;document.querySelectorAll('[data-scene]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));render()}));
-  document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>{theme=b.dataset.theme;document.querySelectorAll('[data-theme]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));render()}));
-  function shake(){snow.checked=true;energy=8;if(reduced)flakes.forEach(f=>{f.x=random()*2-1;f.y=random()*2-1});status.textContent='Karlar havalandı ❄';render()}
-  document.querySelector('#shake').addEventListener('click',shake);canvas.addEventListener('click',shake);message.addEventListener('input',()=>render());snow.addEventListener('change',()=>render());
-  document.querySelector('#save').addEventListener('click',()=>{render();canvas.toBlob(blob=>{if(!blob){status.textContent='Görsel indirilemedi, tekrar dene.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ascii-kar-kurem.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent='Kar küren indiriliyor ✨'},'image/png')});
-})();
+  function tick(t){
+    if (!alive) return;
+    const dt=Math.min(2,(t-(last||t))/16.67);last=t;
+    if(!reduced&&getState().snow)flakes.forEach(f=>{f.y+=f.v*dt*(1+energy*.5);f.x+=Math.sin(f.y*8+f.s)*.0007*dt+energy*.00035*dt;if(f.y>1){f.y=-1;f.x=random()*2-1}if(f.x>1)f.x=-1});
+    energy*=.97;if(t-lastDraw>50){render();lastDraw=t}frameId=requestAnimationFrame(tick);
+  }
+  frameId=requestAnimationFrame(tick);
+  return {render,shake(){energy=8;if(reduced)flakes.forEach(f=>{f.x=random()*2-1;f.y=random()*2-1});render()},destroy(){alive=false;cancelAnimationFrame(frameId)}};
+}

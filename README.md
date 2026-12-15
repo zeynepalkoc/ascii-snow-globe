@@ -1,16 +1,16 @@
 # ASCII Snow Globe
 
-Create a little winter scene using text characters. Choose a tree, snowman or house, pick a colour theme, add a short message and download the result as a PNG.
+A customizable winter scene made of text characters, built with React and Vite. Choose a scene and colour theme, add a message, shake the snow globe and download a PNG.
 
-## Run
+## Run locally
 
-Open `index.html` in a modern browser, or serve this directory with any static web server. No build step is required.
+Requires Node.js 20.19+ or 22.12+.
 
-## Features
+```bash
+npm install
+npm run dev
+```
 
-- Three ASCII scenes and four colour themes
-- Animated snowfall with a reduced-motion alternative
-- Shake interaction and optional personalised message
-- PNG export rendered directly from the canvas
+Open the local address printed in the terminal. For a production build, run `npm run build`; preview it with `npm run preview`.
 
-The animation runs locally in the browser. Google Fonts are requested for the interface, with system font fallbacks.
+The animation runs locally in the browser. Google Fonts are used for the interface, with system font fallbacks.
